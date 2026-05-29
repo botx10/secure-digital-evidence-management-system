@@ -37,12 +37,13 @@ A production-quality digital forensics platform for secure evidence storage, enc
 5. Access the portal at `http://localhost:3000`.
 
 ## Demo Credentials
-- **Investigator**: `admin_inv` / `admin123`
-- **Analyst**: `staff_ana` / `staff123`
+- **Admin**: admin_sys / admin123
+- **Investigator**: investigator / inv123
+- **Analyst**: analyst / analyst123
 
 ## Security Architecture
 The system follows a "Defense in Depth" approach:
-1. **Authentication**: Bcrypt-based password hashing.
+1. **Authentication**: Secure password hashing using Werkzeug.
 2. **Authorization**: Strict role-based routing.
 3. **Data Protection**: AES-256 Symmetric encryption for file content.
 4. **Accountability**: Every interaction with evidence is logged to an immutable audit trail.
