@@ -1,0 +1,103 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+    <div>
+        <h1 class="text-3xl font-bold text-[#f0f6fc] tracking-tight">Forensic Evidence Vault</h1>
+        <p class="text-[#8b949e]">Secure encrypted repository for digital assets and chain of custody.</p>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+        <form action="{{ url_for('evidence_list') }}" method="GET" class="relative">
+            <input type="text" name="query" placeholder="Terminal search..." value="{{ request.args.get('query', '') }}"
+                   class="bg-[#0d1117] border border-[#30363d] rounded px-4 py-2 text-sm text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff] w-80 transition-all font-mono">
+            <button type="submit" class="absolute right-3 top-2.5 text-[#8b949e] hover:text-[#f0f6fc]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </button>
+        </form>
+        
+        {% if session['role'] in ['Investigator', 'Admin'] %}
+        <a href="{{ url_for('upload_evidence') }}" class="bg-[#238636] hover:bg-[#2ea043] text-white px-5 py-2 rounded text-sm font-bold flex items-center justify-center transition-all shadow-[0_0_10px_rgba(35,134,54,0.3)]">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            + UPLOAD ASSET
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="bg-[#161b22] border border-[#30363d] rounded-lg overflow-hidden flex flex-col">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-[#0d1117] text-[#8b949e] uppercase text-[10px] tracking-widest border-b border-[#30363d]">
+                <tr>
+                    <th class="px-6 py-4 font-semibold">Evidence ID</th>
+                    <th class="px-6 py-4 font-semibold">Forensic Metadata</th>
+                    <th class="px-6 py-4 font-semibold">Operator</th>
+                    <th class="px-6 py-4 font-semibold">Integrity Status</th>
+                    <th class="px-6 py-4 font-semibold text-right">Protection Controls</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-[#30363d]">
+                {% for entry in evidence %}
+                <tr class="hover:bg-[#21262d] transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="font-mono text-[#58a6ff] font-bold text-xs">EVD-{{ "%04d" % entry.id }}</div>
+                        <div class="text-[9px] text-[#8b949e] font-mono truncate max-w-[120px]">{{ entry.encrypted_filename }}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-[#f0f6fc] font-medium mb-0.5">{{ entry.filename }}</div>
+                        <div class="text-[10px] text-[#8b949e] font-mono">{{ entry.timestamp.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[#c9d1d9] text-xs">{{ entry.uploaded_by }}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-[10px]">
+                        {% if entry.is_tampered %}
+                        <span class="px-2 py-1 bg-[#f8514922] text-[#f85149] font-bold border border-[#f8514944] rounded uppercase tracking-tighter shadow-[0_0_8px_rgba(248,81,73,0.1)]">
+                            TAMPER DETECTED
+                        </span>
+                        {% else %}
+                        <span class="px-2 py-1 bg-[#23863622] text-[#3fb950] font-bold border border-[#23863644] rounded uppercase tracking-tighter">
+                            Verified SAFE
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end gap-1">
+                            <a href="{{ url_for('view_evidence', evidence_id=entry.id) }}" title="Decrypt & View" class="p-2 text-[#8b949e] hover:text-[#58a6ff] hover:bg-[#30363d] rounded transition-all">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            </a>
+                            <a href="{{ url_for('verify_evidence', evidence_id=entry.id) }}" title="Integrity Check" class="p-2 text-[#8b949e] hover:text-[#3fb950] hover:bg-[#30363d] rounded transition-all">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                            </a>
+                            {% if session['role'] in ['Investigator', 'Admin'] %}
+                            <a href="{{ url_for('download_evidence', evidence_id=entry.id) }}" title="Secure Download" class="p-2 text-[#8b949e] hover:text-white hover:bg-[#30363d] rounded transition-all">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            </a>
+                            {% endif %}
+                            {% if session['role'] == 'Admin' %}
+                            <form action="{{ url_for('delete_evidence', evidence_id=entry.id) }}" method="POST" class="inline" onsubmit="return confirm('PURGE CONFIRMATION: This action will permanently remove this evidence from the system. This cannot be undone. Do you want to proceed?');">
+                                <button type="submit" title="Secure Purge" class="p-2 text-[#8b949e] hover:text-[#f85149] hover:bg-[#f8514911] rounded transition-all">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not evidence %}
+                <tr>
+                    <td colspan="5" class="px-6 py-20 text-center text-[#8b949e] italic text-sm">
+                        <svg class="w-12 h-12 mx-auto mb-4 opacity-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        No forensic artifacts detected in the current query.
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-8 flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-[#f0f6fc] tracking-tight">Decrypted Asset Preview</h1>
+            <p class="text-[#8b949e]">Temporary decrypted state for analysis. Cache will be purged on exit.</p>
+        </div>
+        <a href="{{ url_for('evidence_list') }}" class="text-[#8b949e] hover:text-[#f0f6fc] flex items-center text-sm transition-colors font-medium">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            Vault Return
+        </a>
+    </div>
+
+    <div class="bg-[#161b22] border border-[#30363d] rounded-lg overflow-hidden flex flex-col shadow-2xl">
+        <!-- Header Info -->
+        <div class="bg-[#0d1117] border-b border-[#30363d] px-8 py-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-[#58a6ff]/10 border border-[#58a6ff]/30 rounded flex items-center justify-center text-[#58a6ff] shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-[#f0f6fc] tracking-tight">{{ evidence.filename }}</h2>
+                    <p class="text-[10px] font-mono text-[#8b949e] uppercase tracking-widest mt-1">Status: <span class="text-[#3fb950]">Authenticated & Decrypted</span></p>
+                </div>
+            </div>
+            
+            {% if session['role'] in ['Investigator', 'Admin'] %}
+            <div class="flex gap-2">
+                <a href="{{ url_for('download_evidence', evidence_id=evidence.id) }}" class="bg-[#21262d] border border-[#30363d] hover:border-[#58a6ff] text-[#f0f6fc] px-4 py-2 rounded text-xs font-bold transition-all flex items-center">
+                    <svg class="w-3.5 h-3.5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    DOWNLOAD
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="p-8 bg-[#0d1117]">
+            <div class="text-[10px] font-bold text-[#8b949e] uppercase mb-4 tracking-widest flex items-center">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#f85149] mr-2 animate-pulse"></span>
+                Terminal Output Preview
+            </div>
+            
+            <div class="bg-[#161b22] border border-[#30363d] p-6 rounded font-mono text-sm leading-relaxed text-[#c9d1d9] overflow-auto max-h-[600px] border-l-4 border-l-[#58a6ff]">
+                {% if is_text %}
+                    <pre class="whitespace-pre-wrap break-all">{{ content }}</pre>
+                {% else %}
+                    <div class="flex flex-col items-center justify-center py-12 text-center">
+                        <svg class="w-12 h-12 text-[#30363d] mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        <p class="text-[#8b949e] italic text-sm mb-4">[ Binary data detected. Partial hex dump below. ]</p>
+                        <div class="bg-[#0d1117] p-4 rounded border border-[#30363d] text-left w-full overflow-hidden">
+                            <code class="text-[10px] text-gray-500 break-all">{{ content }}...</code>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-4 rounded border border-[#30363d] bg-[#161b22]/50">
+                    <div class="text-[9px] uppercase font-bold text-[#8b949e] tracking-widest mb-1">Encrypted Source</div>
+                    <div class="text-[10px] font-mono text-[#f0f6fc] truncate">{{ evidence.encrypted_filename }}</div>
+                </div>
+                <div class="p-4 rounded border border-[#30363d] bg-[#161b22]/50">
+                    <div class="text-[9px] uppercase font-bold text-[#8b949e] tracking-widest mb-1">Integrity Hash</div>
+                    <div class="text-[10px] font-mono text-[#f0f6fc] truncate">{{ evidence.file_hash }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-[#161b22] border-t border-[#30363d] px-8 py-3 text-[9px] font-mono text-[#8b949e] flex justify-between uppercase">
+            <span>Operator: {{ evidence.uploaded_by }}</span>
+            <span class="text-[#3fb950]">Encryption Integrity: 100%</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

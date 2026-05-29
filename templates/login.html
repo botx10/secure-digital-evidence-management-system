@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[60vh]">
+    <div class="bg-[#161b22] border border-[#30363d] w-full max-w-md p-10 rounded-lg shadow-2xl relative overflow-hidden">
+        <!-- Accent Glow -->
+        <div class="absolute -top-10 -right-10 w-32 h-32 bg-[#58a6ff] opacity-5 blur-[100px]"></div>
+        
+        <div class="text-center mb-10 relative">
+            <div class="w-12 h-12 bg-[#58a6ff] rounded mx-auto flex items-center justify-center text-[#0d1117] font-bold shadow-[0_0_20px_rgba(88,166,255,0.3)] mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+            </div>
+            <h1 class="text-3xl font-bold text-[#f0f6fc] tracking-tighter">DEMS ACCESS</h1>
+            <p class="text-[#8b949e] font-mono text-[10px] uppercase tracking-[0.2em] mt-1 font-bold">Secure Evidence Portal</p>
+        </div>
+        
+        <form method="POST" class="space-y-6 relative">
+            <div>
+                <label for="username" class="block text-[10px] font-bold text-[#8b949e] uppercase tracking-widest mb-2 font-mono">Operator ID</label>
+                <input type="text" id="username" name="username" required 
+                       class="w-full bg-[#0d1117] border border-[#30363d] rounded px-4 py-3 text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff] transition-all font-mono"
+                       placeholder="Enter credentials...">
+            </div>
+            
+            <div>
+                <label for="password" class="block text-[10px] font-bold text-[#8b949e] uppercase tracking-widest mb-2 font-mono">Access Key</label>
+                <input type="password" id="password" name="password" required 
+                       class="w-full bg-[#0d1117] border border-[#30363d] rounded px-4 py-3 text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff] transition-all font-mono"
+                       placeholder="••••••••">
+            </div>
+            
+            <button type="submit" class="w-full bg-[#238636] hover:bg-[#2ea043] text-white font-bold py-4 px-4 rounded transition-all uppercase tracking-widest text-xs shadow-lg shadow-[#2386361a]">
+                INITIALIZE AUTHENTICATION
+            </button>
+        </form>
+        
+        <div class="mt-10 pt-8 border-t border-[#30363d] text-center relative">
+            <p class="text-[9px] text-[#8b949e] mb-3 uppercase tracking-wider font-bold">Default Demo Credentials</p>
+            <div class="flex flex-col gap-2 text-[10px] font-mono">
+                <div class="bg-[#0d1117] border border-[#30363d] px-3 py-1.5 rounded flex justify-between">
+                    <span class="text-[#8b949e]">INVESTIGATOR:</span>
+                    <span class="text-[#58a6ff]">admin_inv</span>
+                </div>
+                <div class="bg-[#0d1117] border border-[#30363d] px-3 py-1.5 rounded flex justify-between">
+                    <span class="text-[#8b949e]">ANALYST:</span>
+                    <span class="text-[#58a6ff]">staff_ana</span>
+                </div>
+                <div class="text-[9px] text-[#3fb950] mt-1 font-bold">KEY: admin123 / staff123</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

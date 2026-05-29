@@ -1,0 +1,15 @@
+{
+  "name": "secure-dems",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node setup_deps.cjs && python3 app.py",
+    "start": "node setup_deps.cjs && python3 app.py",
+    "build": "echo 'No build step required for Python project'",
+    "clean": "rm -rf dist",
+    "lint": "echo 'Skipping TS lint for Python project'"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

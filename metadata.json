@@ -1,0 +1,6 @@
+{
+  "name": "Secure Digital Evidence Management System (DEMS)",
+  "description": "A production-quality digital forensics platform for secure evidence storage, encryption, and chain of custody tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

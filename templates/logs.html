@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-[#f0f6fc] tracking-tight">System Audit & Chain of Custody</h1>
+    <p class="text-[#8b949e]">Immutable historical record of all forensic operations and security events.</p>
+</div>
+
+<div class="bg-[#161b22] border border-[#30363d] rounded-lg overflow-hidden flex flex-col">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-[#0d1117] text-[#8b949e] uppercase text-[10px] tracking-widest border-b border-[#30363d]">
+                <tr>
+                    <th class="px-6 py-4 font-semibold">Timestamp (UTC)</th>
+                    <th class="px-6 py-4 font-semibold">Authorized User</th>
+                    <th class="px-6 py-4 font-semibold">Operation Details</th>
+                    <th class="px-6 py-4 font-semibold text-right">Event Tag</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-[#30363d]">
+                {% for log in logs %}
+                <tr class="hover:bg-[#21262d] transition-colors">
+                    <td class="px-6 py-4 font-mono text-[#8b949e] whitespace-nowrap">
+                        {{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[#c9d1d9] font-medium">{{ log.user }}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-[#f0f6fc]">
+                        {{ log.action }}
+                        {% if log.evidence_id %}
+                        <span class="ml-2 px-1.5 py-0.5 rounded bg-[#0d1117] border border-[#30363d] text-[10px] font-mono text-[#58a6ff]">EVD-{{ "%04d" % log.evidence_id }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <span class="text-[9px] font-mono border border-[#30363d] px-2 py-0.5 rounded bg-[#0d1117] text-[#8b949e] uppercase">
+                            {% if 'Login' in log.action or 'Logout' in log.action %}SESSION{% elif 'Evidence' in log.action %}ASSET{% else %}SYSTEM{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not logs %}
+                <tr>
+                    <td colspan="4" class="px-6 py-20 text-center text-[#8b949e] italic text-sm">
+                        <svg class="w-12 h-12 mx-auto mb-4 opacity-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Forensic logs are currently empty. Initialize system operations to generate trail.
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mt-6 p-4 bg-[#161b22] border border-[#30363d] rounded-lg">
+    <div class="flex items-start gap-4">
+        <div class="w-10 h-10 bg-[#58a6ff]/10 rounded flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-[#58a6ff]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+        </div>
+        <div>
+            <h3 class="text-xs font-bold text-[#f0f6fc] uppercase tracking-widest mb-1">Legal Hold Protocol</h3>
+            <p class="text-[11px] text-[#8b949e] leading-relaxed uppercase font-mono">Records are generated automatically by the security kernel and cannot be modified or deleted by end-users. All activity is subject to forensic verification.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

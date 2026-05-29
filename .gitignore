@@ -1,0 +1,33 @@
+# Database
+*.db
+*.sqlite3
+*.db-journal
+instance/
+
+# Uploads
+uploads/*
+!uploads/.gitkeep
+
+# Environment
+.env*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# OS Files
+.DS_Store
+Thumbs.db
